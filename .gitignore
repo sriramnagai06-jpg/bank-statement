@@ -1,0 +1,19 @@
+# Temporary uploads & generated files
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Python cache & virtual environment
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+
+# Environment / local files
+cloudflared.exe
+cloudflared_win.exe
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
