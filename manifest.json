@@ -1,0 +1,25 @@
+{
+  "name": "Statement Ledger — Bank Statement Analyzer",
+  "short_name": "Statement Ledger",
+  "description": "Turn any Indian bank statement PDF into a clean, month-wise Excel ledger instantly.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#EFE8D8",
+  "theme_color": "#EFE8D8",
+  "orientation": "any",
+  "categories": ["finance", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

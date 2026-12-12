@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+  <meta name="theme-color" content="#EFE8D8">
+  <meta name="description"
+    content="Turn any Indian bank statement PDF into a clean, month-wise Excel ledger instantly on phone or laptop.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Statement Ledger">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Statement Ledger — Bank Statement Analyzer</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="ruled-backdrop" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-top">
+      <div class="brand">
+        <span class="brand-mark">§</span>
+        <span class="brand-name">Statement Ledger</span>
+      </div>
+      <button type="button" id="installAppBtn" class="install-app-btn" aria-label="Install Statement Ledger App">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>Install App</span>
+      </button>
+    </div>
+    <p class="brand-tagline">Turn a bank statement PDF into a clean, month-wise Excel ledger.</p>
+  </header>
+
+  <main>
+
+    <!-- Upload passbook card -->
+    <section class="passbook" id="uploadCard">
+      <div class="passbook-stitching" aria-hidden="true"></div>
+
+      <form id="uploadForm">
+        <div id="fileInputContainer">
+          <label class="dropzone" id="dropzone" for="fileInput" tabindex="0" role="button"
+            aria-label="Upload bank statement PDF">
+            <div class="dropzone-stamp">
+              <svg viewBox="0 0 64 64" class="dropzone-icon" aria-hidden="true">
+                <path d="M32 6 L32 40 M20 28 L32 40 L44 28" stroke="currentColor" stroke-width="4" fill="none"
+                  stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M12 46 L12 54 L52 54 L52 46" stroke="currentColor" stroke-width="4" fill="none"
+                  stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <p class="dropzone-title">Drop your PDF statement here</p>
+            <p class="dropzone-sub">or tap / click to select a PDF statement — KVB, Canara, SBI, HDFC, ICICI, Axis, BOB &amp; other banks</p>
+            <input type="file" id="fileInput" name="statement"
+              accept=".pdf,application/pdf"
+              class="sr-only" multiple>
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label for="bankSelect">Bank</label>
+          <select id="bankSelect" name="bank">
+            <option value="auto" selected>Auto-detect</option>
+            <option value="kvb">Karur Vysya Bank (Excel)</option>
+            <option value="canara">Canara Bank</option>
+            <option value="sbi">State Bank of India</option>
+            <option value="hdfc">HDFC Bank</option>
+            <option value="icici">ICICI Bank</option>
+            <option value="axis">Axis Bank</option>
+            <option value="pnb">Punjab National Bank</option>
+            <option value="bob">Bank of Baroda</option>
+            <option value="kotak">Kotak Mahindra Bank</option>
+            <option value="indusind">IndusInd Bank</option>
+            <option value="union">Union Bank of India</option>
+            <option value="idfc">IDFC First Bank</option>
+            <option value="yes">Yes Bank</option>
+            <option value="boi">Bank of India</option>
+            <option value="cbi">Central Bank of India</option>
+            <option value="iob">Indian Overseas Bank</option>
+            <option value="uco">UCO Bank</option>
+            <option value="federal">Federal Bank</option>
+            <option value="southindian">South Indian Bank</option>
+            <option value="indian">Indian Bank</option>
+            <option value="other">Other Indian Bank</option>
+          </select>
+
+          <div class="file-chip" id="fileChip" hidden>
+            <span id="fileName"></span>
+            <button type="button" id="clearFile" aria-label="Remove file">&times;</button>
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-top: 1rem;">
+          <div id="passwordFieldContainer" style="display: flex; align-items: center; gap: 0.5rem; flex: 1;">
+            <label for="pdfPassword">Password</label>
+            <input type="password" id="pdfPassword" name="password" placeholder="PDF Password (Optional)"
+              inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+          </div>
+
+          <button type="submit" class="btn-primary" id="analyzeBtn" disabled>Analyze statement</button>
+        </div>
+      </form>
+
+      <p class="error-line" id="errorLine" role="alert" aria-live="assertive" hidden></p>
+
+      <!-- File size warning -->
+      <p class="warning-line" id="warningLine" role="status" hidden></p>
+    </section>
+
+    <!-- Loading state -->
+    <section class="ledger-loading" id="loadingState" hidden>
+      <div class="ink-spinner" aria-hidden="true"></div>
+      <p id="loadingText">Reading pages…</p>
+      <button type="button" class="btn-ghost btn-cancel" id="cancelBtn">Cancel</button>
+    </section>
+
+    <!-- Results -->
+    <section class="results" id="results" hidden>
+
+      <div class="results-header">
+        <div class="results-meta">
+          <span class="results-bank" id="resultBank">—</span>
+          <span class="results-count" id="resultCount">—</span>
+        </div>
+        <div class="stamp" id="stamp">
+          <span>ANALYZED</span>
+        </div>
+      </div>
+
+      <!-- Executive Summary Cards -->
+      <div class="summary-metrics-grid" id="summaryMetricsGrid">
+        <div class="metric-card">
+          <span class="metric-label">Opening Balance</span>
+          <span class="metric-val" id="metricOpeningBal">—</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Total Debit (Withdrawals)</span>
+          <span class="metric-val amt-debit" id="metricTotalDebit">—</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Total Credit (Deposits)</span>
+          <span class="metric-val amt-credit" id="metricTotalCredit">—</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Closing Balance</span>
+          <span class="metric-val" id="metricClosingBal">—</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Inter-Company Total</span>
+          <span class="metric-val" id="metricInterCompany" style="color:#0f5c4d;">—</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Total Transactions</span>
+          <span class="metric-val" id="metricTxnCount">—</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Reconciliation</span>
+          <span class="metric-val" id="metricReconStatus">—</span>
+        </div>
+      </div>
+
+      <div class="month-tabs" id="monthTabs" role="tablist" aria-label="Filter by month"></div>
+
+      <div class="ledger-table-wrap" id="tableWrap">
+        <table class="ledger-table" id="ledgerTable">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Credit</th>
+              <th>Debit</th>
+              <th>Credit Charge</th>
+              <th>Debit Charge</th>
+              <th>Credit Interest</th>
+              <th>Debit Interest</th>
+              <th>Inter-Company</th>
+              <th>Txns</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+
+
+
+      <!-- All Transactions Detail Table -->
+      <div class="txn-detail-section" id="txnDetailSection" style="margin-top:2rem;" hidden>
+        <div
+          style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.75rem; flex-wrap:wrap; gap:0.5rem;">
+          <div>
+            <h3 style="font-family:Fraunces,serif; font-size:1.25rem; margin:0; color:#1e1e1e;">All Transactions</h3>
+            <p style="margin:0.2rem 0 0 0; font-size:0.8rem; color:#64748b;">Complete verified transaction dataset (ONE
+              source of truth)</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <input type="text" id="txnSearchInput" placeholder="Filter transactions…"
+              style="padding:0.35rem 0.6rem; font-size:0.82rem; border:1px solid #cbd5e1; border-radius:4px;" />
+            <span class="txn-detail-count" id="txnDetailCount"></span>
+          </div>
+        </div>
+        <div class="ledger-table-wrap" id="txnTableWrap">
+          <table class="ledger-table" id="txnTable">
+            <thead>
+              <tr>
+                <th style="width:48px; text-align:center;">S.No</th>
+                <th>Date</th>
+                <th>Particulars</th>
+                <th>Type</th>
+                <th>Debit</th>
+                <th>Credit</th>
+                <th>Balance</th>
+              </tr>
+            </thead>
+            <tbody id="txnBody"></tbody>
+            <tfoot id="txnFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Inter-Company Transactions Section -->
+      <div class="txn-detail-section" id="interCompanySection" style="margin-top:2.5rem;" hidden>
+        <div
+          style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.75rem; flex-wrap:wrap; gap:0.5rem;">
+          <div>
+            <h3 style="font-family:Fraunces,serif; font-size:1.25rem; margin:0; color:#0f5c4d;">Inter-Company
+              Transactions</h3>
+            <p style="margin:0.2rem 0 0 0; font-size:0.8rem; color:#64748b;">Separate classification of transfers
+              between linked entities / partners</p>
+          </div>
+          <div class="ic-badges-wrap" style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+            <span class="txn-detail-count" id="icCountBadge">0 txns</span>
+            <span class="txn-detail-count amt-debit" id="icDebitBadge">Dr: 0.00</span>
+            <span class="txn-detail-count amt-credit" id="icCreditBadge">Cr: 0.00</span>
+          </div>
+        </div>
+        <div class="ledger-table-wrap" id="icTableWrap">
+          <table class="ledger-table" id="icTable">
+            <thead>
+              <tr>
+                <th style="width:48px; text-align:center;">S.No</th>
+                <th>Date</th>
+                <th>Particulars</th>
+                <th>Type</th>
+                <th>Debit</th>
+                <th>Credit</th>
+                <th>Balance</th>
+                <th>Classification</th>
+              </tr>
+            </thead>
+            <tbody id="icBody"></tbody>
+            <tfoot id="icFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="results-actions">
+        <a id="downloadBtn" class="btn-primary" download>Download Complete Excel Workbook</a>
+        <button type="button" id="startOverBtn" class="btn-ghost">Analyze another statement</button>
+      </div>
+    </section>
+
+
+  </main>
+
+  <footer class="site-footer">
+    <p>Figures are computed directly from the statement's own Debit / Credit / Balance columns. Charges are lines
+      containing "CHG", interest lines contain "INT".</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
